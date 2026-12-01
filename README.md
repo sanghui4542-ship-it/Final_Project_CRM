@@ -31,6 +31,52 @@ StoreCRM은 소규모 매장 사장님이 고객 정보, 방문·결제 이력, 
 | AI 마케팅 | 매장 업종과 고객 등급에 맞춘 한국어 재방문 문구 3개 생성, 문구별 복사, 매장별 일일 생성 제한 |
 | 플랫폼 관리자 | 사장님 계정과 매장 등록·수정, 매장 소유자 변경, 계정·매장 현황과 월별 신규 등록 집계 |
 
+## 주요 화면
+
+회원가입과 로그인부터 매장 운영, 고객 관리, 매장 분석까지 사장님이 사용하는 화면입니다. 화면에는 시연용 테스트 데이터가 표시됩니다.
+
+### 회원가입
+
+이메일과 닉네임의 중복 여부를 확인하고 계정을 만듭니다.
+
+![회원가입 화면](docs/screenshots/signup.png)
+
+### 로그인
+
+이메일과 비밀번호 또는 Google 계정으로 로그인합니다. 비밀번호를 잊었다면 로그인 화면에서 재설정을 요청할 수 있습니다.
+
+![로그인 화면](docs/screenshots/login.png)
+
+### 매장 운영 현황
+
+운영할 매장을 선택하고 등록 고객 수, 오늘 방문 건수, 이번 달 매출을 확인합니다.
+
+![매장 운영 현황 화면](docs/screenshots/store-overview.png)
+
+### 내 매장 정보
+
+소유한 매장별로 업종, 영업 상태, 포인트 적립률을 확인하고 정보를 수정하거나 과거 통계를 조회합니다.
+
+![내 매장 정보 화면](docs/screenshots/store-management.png)
+
+### 고객 목록
+
+선택한 매장의 고객을 이름이나 전화번호 뒤 4자리로 검색합니다. 목록에는 마스킹된 전화번호와 마케팅 수신 동의 여부가 표시됩니다.
+
+![고객 관리 목록 화면](docs/screenshots/customer-list.png)
+
+### 고객 상세와 방문 등록
+
+고객의 방문 횟수와 보유 포인트를 확인합니다. 결제 금액을 입력하고 사용할 쿠폰과 포인트를 지정해 방문을 등록하거나 새 쿠폰을 발급합니다.
+
+![고객 상세, 방문 등록 및 쿠폰 화면](docs/screenshots/customer-detail.png)
+
+### 매장 분석과 RFM
+
+매장과 조회 월을 선택해 매출·방문 지표를 확인합니다. 최근 6개월 추이와 RFM 고객 등급 분포는 차트로 볼 수 있습니다.
+
+![매장 분석 및 RFM 고객 등급 화면](docs/screenshots/store-analytics.png)
+
 ## 주요 구현
 
 ### 다중 매장과 역할별 접근 제어
@@ -137,14 +183,11 @@ GitHub PR·푸시
 
 ### 1. 저장소와 실행 환경 준비
 
-JDK 25와 MySQL 8을 설치하고 `crm` 데이터베이스와 접속 계정을 준비합니다.
+이 저장소를 클론한 뒤 프로젝트 루트 폴더를 엽니다. JDK 25와 MySQL 8을 설치하고 MySQL을 실행합니다.
 
-```bash
-git clone https://github.com/sm-k-dev/team1crm.git
-cd team1crm
-```
+MySQL에서 [DB 생성 스크립트](docs/sql/create_database.sql)를 실행해 로컬 `crm` 데이터베이스를 만듭니다. 애플리케이션에는 이 데이터베이스에 접속하고 테이블을 만들 수 있는 MySQL 계정을 지정합니다. 새 데이터베이스는 개발 프로필에서 앱을 시작하면 JPA가 테이블을 생성합니다.
 
-DB 생성과 기존 스키마 변경은 [SQL 스크립트](docs/sql)와 [환경 설정 가이드](docs/ENVIRONMENT_SETUP.md)를 참고하세요.
+자세한 설정이나 기존 DB 변경이 필요하면 [환경 설정 가이드](docs/ENVIRONMENT_SETUP.md)와 [SQL 스크립트](docs/sql)를 참고하세요.
 
 ### 2. 환경변수 설정
 
@@ -152,16 +195,18 @@ DB 생성과 기존 스키마 변경은 [SQL 스크립트](docs/sql)와 [환경 
 
 | 환경변수 | 용도 |
 | --- | --- |
-| `SPRING_PROFILES_ACTIVE` | 로컬 개발 `dev`, 운영 `prod` |
+| `SPRING_PROFILES_ACTIVE` | 로컬 실행은 `dev` |
 | `SERVER_PORT` | 서버 포트. 로컬 예시 `8082` |
 | `DB_URL` | MySQL JDBC 주소. 예시 `jdbc:mysql://localhost:3306/crm?serverTimezone=Asia/Seoul&characterEncoding=UTF-8` |
 | `DB_USERNAME`, `DB_PASSWORD` | MySQL 접속 계정과 비밀번호 |
-| `JWT_SECRET` | JWT 서명 키. 최소 32바이트 |
+| `JWT_SECRET` | 로컬 실행용으로 생성한 32바이트 이상의 무작위 JWT 서명 키 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth 2.0 클라이언트 설정 |
 | `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | 비밀번호 재설정 메일을 보낼 Gmail 계정과 앱 비밀번호 |
 | `APP_BASE_URL` | 비밀번호 재설정 링크에 사용할 서비스 주소 |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | 실제 AI 문구 생성에 사용할 API 키와 모델 |
 | `CUSTOMER_PRIVACY_ENABLED`, `CUSTOMER_PRIVACY_CRON` | 고객 개인정보 정리 배치의 활성화 여부와 실행 시각 |
+
+실제 비밀번호와 API 키는 실행 환경에 설정하고 Git에 커밋하지 않습니다.
 
 Google 로그인 로컬 콜백 URI는 `http://localhost:8082/login/oauth2/code/google`입니다. Google Cloud에 등록한 URI는 실제 포트와 일치해야 합니다.
 
@@ -179,7 +224,23 @@ Google 로그인 로컬 콜백 URI는 `http://localhost:8082/login/oauth2/code/g
 ./gradlew bootRun
 ```
 
-기본 로컬 주소는 `http://localhost:8082`입니다. 개발 프로필에서는 `CRM_DEMO_ENABLED=true`와 비밀번호 정책을 충족하는 `CRM_DEMO_PASSWORD`를 설정해 시연용 계정과 방문 데이터를 생성할 수 있습니다.
+`SERVER_PORT=8082`로 실행했다면 브라우저에서 [로컬 로그인 화면](http://localhost:8082/login)을 엽니다.
+
+### 4. 데모 계정과 샘플 데이터
+
+첫 실행 전에 아래 환경변수를 설정하면 새 로컬 DB에 데모 계정 2개, 가상 고객 50명, 최근 6개월의 방문·적립 내역이 생성됩니다.
+
+| 환경변수 | 설정값 |
+| --- | --- |
+| `CRM_DEMO_ENABLED` | `true` |
+| `CRM_DEMO_PASSWORD` | 공백 없이 8~20자이며 영문·숫자·특수문자를 각각 하나 이상 포함하는 비밀번호 |
+
+| 역할 | 로그인 이메일 | 확인할 수 있는 화면 |
+| --- | --- | --- |
+| 사장님 | `owner.demo@crm.local` | 고객 관리, 방문·포인트·쿠폰, 매장 분석과 RFM |
+| 플랫폼 관리자 | `admin.demo@crm.local` | 관리자 대시보드, 사장님 계정·매장 관리 |
+
+두 계정 모두 로그인 화면의 이메일 로그인에서 `CRM_DEMO_PASSWORD`로 설정한 비밀번호를 사용합니다. 데이터가 생성되면 다음 실행부터 `CRM_DEMO_ENABLED=false`로 바꿔도 기존 계정과 데이터를 사용할 수 있습니다.
 
 ## 테스트와 배포
 
@@ -199,8 +260,7 @@ Google 로그인 로컬 콜백 URI는 `http://localhost:8082/login/oauth2/code/g
 
 - 테스트 보고서는 `build/reports/tests/test/index.html`에서 확인합니다.
 - 실행 파일은 `build/libs/crm.jar`이며, 환경변수를 설정한 뒤 `java -jar build/libs/crm.jar`로 실행합니다.
-- [CI 워크플로](.github/workflows/ci.yml)는 PR과 `main`·`develop` 브랜치 푸시에서 빌드 및 테스트를 수행합니다.
-- [CD 워크플로](.github/workflows/cd.yml)는 `main` 브랜치의 빌드 결과를 AWS S3에 전달하고, EC2의 `crm` 서비스를 systemd로 재시작합니다.
+- 팀 프로젝트에서 GitHub Actions로 Gradle 빌드와 테스트를 자동화하고, AWS S3·EC2와 systemd를 사용해 배포했습니다.
 - 개발 프로필의 JPA 스키마 설정은 `update`, 운영 프로필은 `validate`입니다. 운영 DB에는 필요한 스키마 변경을 배포 전에 적용합니다.
 
 ### 운영 검증 범위
@@ -226,7 +286,5 @@ src/
 └── test/                  자동 테스트
 
 docs/                      설계, 정책, 테스트 기록, SQL
-deploy/                    서비스 설정과 배포 스크립트
-.github/workflows/         CI/CD 워크플로
 ```
 
